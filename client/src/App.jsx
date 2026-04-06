@@ -13,6 +13,7 @@ import { ProtectedRoutes } from './ProtectedRoutes.jsx';
 import { ActionBar } from './components/Layout/ActionBar.jsx';
 import { Footer } from './components/Layout/Footer.jsx';
 import { Login } from './components/Login/Login.jsx';
+import { Dashboard } from './components/Dashboard/Dashboard.jsx';
 import { Patrols } from './components/Patrols/Patrols.jsx';
 import { PatrolDetail } from './components/Patrols/PatrolDetail.jsx';
 import { PatrolForm } from './components/Patrols/PatrolForm.jsx';
@@ -29,7 +30,7 @@ const App = () => {
                     <Routes>
                         <Route path="/" element={<Login />} />
                         <Route element={<ProtectedRoutes />}>
-                            <Route path="/dashboard" element={<div>Dashboard — coming soon</div>} />
+                            <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/patrols" element={<Patrols />} />
                             <Route path="/patrols/new" element={<PatrolForm />} />
                             <Route path="/patrols/:id" element={<PatrolDetail />} />
