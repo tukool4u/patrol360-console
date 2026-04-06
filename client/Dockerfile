@@ -12,6 +12,8 @@ EXPOSE 5400
 CMD ["npm", "start"]
 
 FROM base AS build
+ARG VITE_API_ENDPOINT
+ARG VITE_FIREBASE_CONFIG
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
