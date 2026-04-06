@@ -7,6 +7,8 @@ import { getLogger } from './logger.js';
 import { superAdminAuth } from './auth.js';
 import patrolRoutes from './routes/patrols.js';
 import dashboardRoutes from './routes/dashboard.js';
+import hubspotRoutes from './routes/hubspot.js';
+import { startTrialReminderCron } from './cron/trialReminders.js';
 
 const logger = getLogger('app', { service: 'console-app' }, 'server.log');
 
@@ -37,6 +39,13 @@ app.use('/api/v1/patrols', superAdminAuth, patrolRoutes);
 
 // Dashboard routes
 app.use('/api/v1/dashboard', superAdminAuth, dashboardRoutes);
+
+// HubSpot routes
+app.use('/api/v1/hubspot', superAdminAuth, hubspotRoutes);
+
+if (process.env.NODE_ENV !== 'test') {
+    startTrialReminderCron();
+}
 
 // 404 handler
 app.use((req, res) => {

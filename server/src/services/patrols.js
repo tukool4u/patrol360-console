@@ -1,11 +1,27 @@
 import { DateTime } from 'luxon';
 import { randomBytes } from 'crypto';
+import { getLogger } from '../logger.js';
 
-export const createPatrolService = (model) => ({
+const logger = getLogger('patrols', { service: 'console-patrols' }, 'server.log');
+
+export const createPatrolService = (model, hubspot = null) => ({
     async create(data) {
         const id = `p-${randomBytes(8).toString('hex')}`;
         try {
             const patrol = await model.create(id, data);
+
+            if (hubspot) {
+                hubspot.onPatrolCreate(patrol)
+                    .then(async (hubspotIds) => {
+                        if (hubspotIds?.companyId || hubspotIds?.contactId || hubspotIds?.dealId) {
+                            await model.update(patrol.id, { hubspot: hubspotIds });
+                        }
+                    })
+                    .catch((err) => {
+                        logger.error({ message: 'HubSpot onPatrolCreate fire-and-forget failed', error: err.message });
+                    });
+            }
+
             return patrol;
         } catch (error) {
             return { error: error.message };
@@ -61,7 +77,8 @@ export const patrolService = {
     async create(...args) {
         if (!_patrolService) {
             const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
+            const { hubspotService } = await import('./hubspot.js');
+            _patrolService = createPatrolService(patrolModel, hubspotService);
         }
         return _patrolService.create(...args);
     },
