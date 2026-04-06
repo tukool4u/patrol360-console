@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -14,11 +14,13 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import { useAuth } from '../../AuthContext.jsx';
-import { createPatrol } from '../../api.js';
+import { createPatrol, getPatrol, updatePatrol } from '../../api.js';
 
 export const PatrolForm = () => {
     const { token } = useAuth();
     const navigate = useNavigate();
+    const { id } = useParams();
+    const isEdit = !!id;
 
     const [form, setForm] = useState({
         name: '',
@@ -28,7 +30,34 @@ export const PatrolForm = () => {
         planTier: 'starter',
     });
     const [loading, setLoading] = useState(false);
+    const [fetching, setFetching] = useState(false);
+    const [loaded, setLoaded] = useState(false);
     const [error, setError] = useState(null);
+
+    useEffect(() => {
+        if (!isEdit || !token || loaded) return;
+        setFetching(true);
+        let cancelled = false;
+        const fetchPatrol = async () => {
+            const data = await getPatrol(token, id);
+            if (cancelled) return;
+            if (data?.error) {
+                setError(data.error);
+            } else {
+                setForm({
+                    name: data.name || '',
+                    region: data.region || '',
+                    division: data.division || '',
+                    adminEmail: data.adminEmail || '',
+                    planTier: data.planTier || 'starter',
+                });
+                setLoaded(true);
+            }
+            setFetching(false);
+        };
+        fetchPatrol();
+        return () => { cancelled = true; };
+    }, [token, id, isEdit]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -40,21 +69,26 @@ export const PatrolForm = () => {
         setLoading(true);
         setError(null);
 
-        const res = await createPatrol(token, form);
-        if (res.error) {
+        const res = isEdit
+            ? await updatePatrol(token, id, form)
+            : await createPatrol(token, form);
+
+        if (res?.error) {
             setError(res.error);
             setLoading(false);
         } else {
-            const newId = res.id || (res.patrol && res.patrol.id);
-            navigate(newId ? `/patrols/${newId}` : '/patrols');
+            const targetId = isEdit ? id : res.id;
+            navigate(targetId ? `/patrols/${targetId}` : '/patrols');
         }
     };
+
+    if (fetching) return <CircularProgress />;
 
     return (
         <Box sx={{ maxWidth: 700, mx: 'auto' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="h5" fontWeight={700}>New Patrol</Typography>
-                <Button variant="outlined" onClick={() => navigate('/patrols')} disabled={loading}>
+                <Typography variant="h5" fontWeight={700}>{isEdit ? 'Edit Patrol' : 'New Patrol'}</Typography>
+                <Button variant="outlined" onClick={() => navigate(isEdit ? `/patrols/${id}` : '/patrols')} disabled={loading}>
                     Cancel
                 </Button>
             </Box>
@@ -135,7 +169,7 @@ export const PatrolForm = () => {
                                         disabled={loading}
                                         startIcon={loading ? <CircularProgress size={18} /> : null}
                                     >
-                                        {loading ? 'Creating...' : 'Create Patrol'}
+                                        {loading ? (isEdit ? 'Saving...' : 'Creating...') : (isEdit ? 'Save' : 'Create Patrol')}
                                     </Button>
                                 </Box>
                             </Grid>

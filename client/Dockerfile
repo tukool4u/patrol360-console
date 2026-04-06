@@ -1,7 +1,7 @@
 FROM node:22-alpine AS base
 
 FROM base AS dev
-RUN npm install -g npm@latest
+
 RUN adduser -D -h /home/vite vite
 USER vite
 WORKDIR /app

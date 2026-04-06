@@ -174,7 +174,7 @@ export const PatrolDetail = () => {
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
                 <Button
                     variant="contained"
-                    onClick={() => navigate(`/patrols/${id}/edit`)}
+                    onClick={() => navigate(`/patrols/edit/${id}`)}
                     disabled={actionLoading}
                 >
                     Edit

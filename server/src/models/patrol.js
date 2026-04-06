@@ -6,7 +6,8 @@ export const createPatrolModel = (firestore) => {
     return {
         async create(id, data) {
             const now = DateTime.utc().toISO();
-            const trialEnd = DateTime.fromISO(data.trialStartDate, { zone: 'utc' })
+            const trialStart = data.trialStartDate || now;
+            const trialEnd = DateTime.fromISO(trialStart, { zone: 'utc' })
                 .plus({ days: 30 })
                 .toISO();
 
@@ -16,7 +17,7 @@ export const createPatrolModel = (firestore) => {
                 division: data.division ?? null,
                 status: 'trial',
                 planTier: data.planTier ?? null,
-                trialStartDate: data.trialStartDate,
+                trialStartDate: trialStart,
                 trialEndDate: trialEnd,
                 activatedDate: null,
                 suspendedDate: null,

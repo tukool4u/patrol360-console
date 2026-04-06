@@ -19,3 +19,4 @@ emulator-data/
 !firebase.json
 !tsconfig.json
 !eslint.config.js
+.playwright-mcp/

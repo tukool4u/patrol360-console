@@ -38,6 +38,7 @@ const App = () => {
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/patrols" element={<Patrols />} />
                             <Route path="/patrols/new" element={<PatrolForm />} />
+                            <Route path="/patrols/edit/:id" element={<PatrolForm />} />
                             <Route path="/patrols/:id" element={<PatrolDetail />} />
                             <Route path="/adoption" element={<AdoptionOverview />} />
                             <Route path="/adoption/:id" element={<AdoptionDetail />} />

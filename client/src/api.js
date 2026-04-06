@@ -19,13 +19,20 @@ const request = async (method, path, token, body = null) => {
 };
 
 // Patrols
-export const getPatrols = (token, filters = {}) => {
+export const getPatrols = async (token, filters = {}) => {
     const params = new URLSearchParams(filters).toString();
     const qs = params ? `?${params}` : '';
-    return request('GET', `/api/v1/patrols${qs}`, token);
+    const data = await request('GET', `/api/v1/patrols${qs}`, token);
+    return data?.patrols ?? data;
 };
-export const getPatrol = (token, id) => request('GET', `/api/v1/patrols/${id}`, token);
-export const createPatrol = (token, data) => request('POST', '/api/v1/patrols', token, data);
+export const getPatrol = async (token, id) => {
+    const data = await request('GET', `/api/v1/patrols/${id}`, token);
+    return data?.patrol ?? data;
+};
+export const createPatrol = async (token, body) => {
+    const data = await request('POST', '/api/v1/patrols', token, body);
+    return data?.patrol ?? data;
+};
 export const updatePatrol = (token, id, data) => request('PUT', `/api/v1/patrols/${id}`, token, data);
 export const suspendPatrol = (token, id) => request('POST', `/api/v1/patrols/${id}/suspend`, token);
 export const activatePatrol = (token, id) => request('POST', `/api/v1/patrols/${id}/activate`, token);

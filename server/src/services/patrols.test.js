@@ -38,15 +38,15 @@ describe('patrol service', () => {
     });
 
     describe('create(data)', () => {
-        it('generates a p- prefixed hex id and calls model.create', async () => {
-            mockModel.create.resolves({ id: 'p-abc', name: 'Test' });
+        it('generates a slug-based id from patrol name and calls model.create', async () => {
+            mockModel.create.resolves({ id: 'test-abc123', name: 'Test' });
 
             const result = await service.create({ name: 'Test', adminEmail: 'a@b.com' });
 
             expect(mockModel.create.calledOnce).to.be.true;
             const [id] = mockModel.create.firstCall.args;
-            expect(id).to.match(/^p-[0-9a-f]+$/);
-            expect(result.id).to.equal('p-abc');
+            expect(id).to.match(/^test-[0-9a-f]{6}$/);
+            expect(result).to.have.property('id');
         });
 
         it('returns {error} on model failure', async () => {

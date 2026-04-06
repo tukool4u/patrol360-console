@@ -6,7 +6,11 @@ const logger = getLogger('patrols', { service: 'console-patrols' }, 'server.log'
 
 export const createPatrolService = (model, hubspot = null, coreFirestore = null) => ({
     async create(data) {
-        const id = `p-${randomBytes(8).toString('hex')}`;
+        const slug = data.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+        const id = `${slug}-${randomBytes(3).toString('hex')}`;
         try {
             const patrol = await model.create(id, data);
 

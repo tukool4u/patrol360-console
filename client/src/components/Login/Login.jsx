@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import {
     signInWithEmailAndPassword,
     getMultiFactorResolver,
@@ -30,8 +30,7 @@ export const Login = () => {
 
     // Already authenticated — redirect
     if (!authLoading && currentUser && claims?.superAdmin) {
-        navigate('/dashboard', { replace: true });
-        return null;
+        return <Navigate to="/dashboard" replace />;
     }
 
     const handleSignIn = async (e) => {
