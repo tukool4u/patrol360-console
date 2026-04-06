@@ -1,0 +1,37 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import morgan from 'morgan';
+import rateLimit from 'express-rate-limit';
+import { getLogger } from './logger.js';
+
+const logger = getLogger('app', { service: 'console-app' }, 'server.log');
+
+const app = express();
+
+// Middleware
+app.use(morgan('combined', {
+    stream: { write: (msg) => logger.info(msg.trim()) },
+    skip: (req) => req.url === '/health'
+}));
+app.use(express.json());
+app.use(cors({ exposedHeaders: ['Location'] }));
+
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 5000,
+    message: 'Too many requests, please try again later.'
+});
+app.use('/api', limiter);
+
+// Health check
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
+// 404 handler
+app.use((req, res) => {
+    res.status(404).json({ error: 'not-found' });
+});
+
+export default app;
