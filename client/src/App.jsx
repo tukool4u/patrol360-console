@@ -16,7 +16,6 @@ import { Login } from './components/Login/Login.jsx';
 import { Dashboard } from './components/Dashboard/Dashboard.jsx';
 import { Patrols } from './components/Patrols/Patrols.jsx';
 import { PatrolDetail } from './components/Patrols/PatrolDetail.jsx';
-import { PatrolForm } from './components/Patrols/PatrolForm.jsx';
 import { AdoptionOverview } from './components/Adoption/AdoptionOverview.jsx';
 import { AdoptionDetail } from './components/Adoption/AdoptionDetail.jsx';
 import { PatrollerSearch } from './components/Patrollers/PatrollerSearch.jsx';
@@ -37,7 +36,6 @@ const App = () => {
                         <Route element={<ProtectedRoutes />}>
                             <Route path="/dashboard" element={<Dashboard />} />
                             <Route path="/patrols" element={<Patrols />} />
-                            <Route path="/patrols/new" element={<PatrolForm />} />
                             <Route path="/patrols/:id" element={<PatrolDetail />} />
                             <Route path="/adoption" element={<AdoptionOverview />} />
                             <Route path="/adoption/:id" element={<AdoptionDetail />} />

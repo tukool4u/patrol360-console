@@ -17,9 +17,14 @@ import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
 import Box from '@mui/material/Box';
+import Dialog from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
+import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import { useAuth } from '../../AuthContext.jsx';
-import { getPatrols } from '../../api.js';
+import { getPatrols, createPatrol } from '../../api.js';
 import { StatusChip } from './StatusChip.jsx';
 import styles from './Patrols.module.css';
 
@@ -31,20 +36,48 @@ export const Patrols = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
+    // Create dialog state
+    const [createOpen, setCreateOpen] = useState(false);
+    const [createForm, setCreateForm] = useState({ name: '', region: '', division: '', adminEmail: '', planTier: 'starter' });
+    const [createLoading, setCreateLoading] = useState(false);
+    const [createError, setCreateError] = useState(null);
+
+    const fetchPatrols = () => {
         if (!token) return;
         setLoading(true);
         setError(null);
         const filters = status ? { status } : {};
         getPatrols(token, filters).then((data) => {
-            if (data.error) {
+            if (data?.error) {
                 setError(data.error);
             } else {
-                setPatrols(data.patrols || data || []);
+                setPatrols(Array.isArray(data) ? data : []);
             }
             setLoading(false);
         });
-    }, [token, status]);
+    };
+
+    useEffect(() => { fetchPatrols(); }, [token, status]);
+
+    const handleCreateChange = (e) => {
+        const { name, value } = e.target;
+        setCreateForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleCreate = async () => {
+        setCreateLoading(true);
+        setCreateError(null);
+        const res = await createPatrol(token, createForm);
+        if (res?.error) {
+            setCreateError(res.error);
+            setCreateLoading(false);
+        } else {
+            setCreateOpen(false);
+            setCreateForm({ name: '', region: '', division: '', adminEmail: '', planTier: 'starter' });
+            setCreateLoading(false);
+            navigate(`/patrols/${res.id}`);
+        }
+    };
 
     const formatTrialEnd = (isoDate) => {
         if (!isoDate) return '—';
@@ -58,22 +91,14 @@ export const Patrols = () => {
                 <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
                     <FormControl size="small" sx={{ minWidth: 140 }}>
                         <InputLabel>Status</InputLabel>
-                        <Select
-                            value={status}
-                            label="Status"
-                            onChange={(e) => setStatus(e.target.value)}
-                        >
+                        <Select value={status} label="Status" onChange={(e) => setStatus(e.target.value)}>
                             <MenuItem value="">All</MenuItem>
                             <MenuItem value="active">Active</MenuItem>
                             <MenuItem value="trial">Trial</MenuItem>
                             <MenuItem value="suspended">Suspended</MenuItem>
                         </Select>
                     </FormControl>
-                    <Button
-                        variant="contained"
-                        startIcon={<AddIcon />}
-                        onClick={() => navigate('/patrols/new')}
-                    >
+                    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
                         New Patrol
                     </Button>
                 </Box>
@@ -86,9 +111,7 @@ export const Patrols = () => {
             )}
 
             {!loading && error && (
-                <Alert severity="error" sx={{ mb: 2 }}>
-                    Failed to load patrols: {error}
-                </Alert>
+                <Alert severity="error" sx={{ mb: 2 }}>Failed to load patrols: {error}</Alert>
             )}
 
             {!loading && !error && (
@@ -112,19 +135,12 @@ export const Patrols = () => {
                                 </TableRow>
                             ) : (
                                 patrols.map((patrol) => (
-                                    <TableRow
-                                        key={patrol.id}
-                                        hover
-                                        sx={{ cursor: 'pointer' }}
-                                        onClick={() => navigate(`/patrols/${patrol.id}`)}
-                                    >
+                                    <TableRow key={patrol.id} hover sx={{ cursor: 'pointer' }} onClick={() => navigate(`/patrols/${patrol.id}`)}>
                                         <TableCell>{patrol.name}</TableCell>
                                         <TableCell><StatusChip status={patrol.status} /></TableCell>
                                         <TableCell sx={{ textTransform: 'capitalize' }}>{patrol.planTier || '—'}</TableCell>
                                         <TableCell>{patrol.region || '—'}</TableCell>
-                                        <TableCell>
-                                            {patrol.status === 'trial' ? formatTrialEnd(patrol.trialEndDate) : '—'}
-                                        </TableCell>
+                                        <TableCell>{patrol.status === 'trial' ? formatTrialEnd(patrol.trialEndDate) : '—'}</TableCell>
                                     </TableRow>
                                 ))
                             )}
@@ -132,6 +148,32 @@ export const Patrols = () => {
                     </Table>
                 </TableContainer>
             )}
+
+            {/* Create Patrol Dialog */}
+            <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="sm" fullWidth>
+                <DialogTitle>New Patrol</DialogTitle>
+                <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '16px !important' }}>
+                    {createError && <Alert severity="error" onClose={() => setCreateError(null)}>{createError}</Alert>}
+                    <TextField label="Patrol Name" name="name" value={createForm.name} onChange={handleCreateChange} required fullWidth />
+                    <TextField label="Region" name="region" value={createForm.region} onChange={handleCreateChange} fullWidth />
+                    <TextField label="Division" name="division" value={createForm.division} onChange={handleCreateChange} fullWidth />
+                    <TextField label="Admin Email" name="adminEmail" type="email" value={createForm.adminEmail} onChange={handleCreateChange} required fullWidth />
+                    <FormControl fullWidth>
+                        <InputLabel>Plan Tier</InputLabel>
+                        <Select name="planTier" value={createForm.planTier} label="Plan Tier" onChange={handleCreateChange}>
+                            <MenuItem value="starter">Starter</MenuItem>
+                            <MenuItem value="full">Full</MenuItem>
+                            <MenuItem value="plus">Plus</MenuItem>
+                        </Select>
+                    </FormControl>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={() => setCreateOpen(false)} disabled={createLoading}>Cancel</Button>
+                    <Button variant="contained" onClick={handleCreate} disabled={createLoading || !createForm.name || !createForm.adminEmail}>
+                        {createLoading ? <CircularProgress size={18} /> : 'Create'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     );
 };
