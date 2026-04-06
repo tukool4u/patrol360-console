@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { getLogger } from './logger.js';
 import { superAdminAuth } from './auth.js';
 import patrolRoutes from './routes/patrols.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 const logger = getLogger('app', { service: 'console-app' }, 'server.log');
 
@@ -33,6 +34,9 @@ app.get('/health', (req, res) => {
 
 // Patrol routes
 app.use('/api/v1/patrols', superAdminAuth, patrolRoutes);
+
+// Dashboard routes
+app.use('/api/v1/dashboard', superAdminAuth, dashboardRoutes);
 
 // 404 handler
 app.use((req, res) => {
