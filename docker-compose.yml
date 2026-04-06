@@ -1,0 +1,72 @@
+x-console-firebase: &console-firebase
+  CONSOLE_SERVICE_KEY_PATH: /home/express/.ssh/console-firebase.json
+  CONSOLE_FIREBASE_PROJECT_ID: patrol360-console
+  CORE_SERVICE_KEY_PATH: /home/express/.ssh/patrol-core.json
+  CORE_FIREBASE_PROJECT_ID: patrol-core
+
+x-integrations: &integrations
+  TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+  TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+  NEW_RELIC_ACCOUNT_ID: ${NEW_RELIC_ACCOUNT_ID}
+  NEW_RELIC_QUERY_KEY: ${NEW_RELIC_QUERY_KEY}
+  HUBSPOT_API_KEY: ${HUBSPOT_API_KEY}
+
+services:
+  server:
+    build:
+      context: ./server
+      target: dev
+    image: macronerd/p360-console-server:dev
+    volumes:
+      - ./server/src:/app/src
+      - ./logs:/var/log/p360
+    ports:
+      - "0.0.0.0:4000:4000"
+    profiles: ["dev"]
+    environment:
+      <<: [*console-firebase, *integrations]
+      NODE_ENV: development
+      SUPER_ADMIN_UID: ${SUPER_ADMIN_UID}
+      FIREBASE_AUTH_EMULATOR_HOST: emulator:9199
+      FIRESTORE_EMULATOR_HOST: emulator:8180
+      GCLOUD_PROJECT: patrol360-console
+    depends_on:
+      emulator:
+        condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      target: dev
+    image: macronerd/p360-console-client:dev
+    volumes:
+      - ./client/src:/app/src
+      - ./client/index.html:/app/index.html
+    ports:
+      - "0.0.0.0:5400:5400"
+    profiles: ["dev"]
+    environment:
+      VITE_API_ENDPOINT: http://localhost:4000
+      VITE_FIREBASE_CONFIG: ${VITE_FIREBASE_CONFIG}
+      VITE_EMULATOR_AUTH_HOST: http://localhost:9199
+      VITE_EMULATOR_FIRESTORE_HOST: localhost
+      VITE_EMULATOR_FIRESTORE_PORT: 8180
+    depends_on:
+      - server
+
+  emulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.emulator
+    ports:
+      - "4100:4100"
+      - "8180:8180"
+      - "9199:9199"
+    profiles: ["dev"]
+    volumes:
+      - ./emulator-data:/emulator/emulator-data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://127.0.0.1:4100"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

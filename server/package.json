@@ -1,0 +1,48 @@
+{
+  "name": "patrol360-console-server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "npm run lint && c8 mocha",
+    "coverage": "c8 --reporter=html mocha",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.3.2",
+    "firebase-admin": "^13.7.0",
+    "luxon": "^3.7.2",
+    "morgan": "^1.10.1",
+    "node-cron": "^4.2.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "c8": "^11.0.0",
+    "chai": "^6.2.2",
+    "eslint": "^9.39.4",
+    "globals": "^17.4.0",
+    "mocha": "^11.7.5",
+    "sinon": "^21.0.3",
+    "sinon-chai": "^4.0.1",
+    "supertest": "^7.2.2"
+  },
+  "mocha": {
+    "spec": "src/**/*.test.js",
+    "timeout": 5000,
+    "reporter": "spec",
+    "exit": true,
+    "unhandled-rejections": "strict"
+  },
+  "c8": {
+    "all": true,
+    "src": "src",
+    "exclude": ["src/**/*.test.js"],
+    "check-coverage": false
+  }
+}

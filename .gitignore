@@ -1,0 +1,21 @@
+node_modules/
+dist/
+build/
+.env
+*.local
+logs/
+*.log
+coverage/
+.DS_Store
+emulator-data/
+
+# Firebase
+.firebase/
+
+# Service account keys
+*.json
+!package.json
+!package-lock.json
+!firebase.json
+!tsconfig.json
+!eslint.config.js
