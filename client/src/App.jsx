@@ -17,6 +17,8 @@ import { Dashboard } from './components/Dashboard/Dashboard.jsx';
 import { Patrols } from './components/Patrols/Patrols.jsx';
 import { PatrolDetail } from './components/Patrols/PatrolDetail.jsx';
 import { PatrolForm } from './components/Patrols/PatrolForm.jsx';
+import { AdoptionOverview } from './components/Adoption/AdoptionOverview.jsx';
+import { AdoptionDetail } from './components/Adoption/AdoptionDetail.jsx';
 
 const App = () => {
     const { currentUser, signOutUser } = useAuth();
@@ -34,8 +36,8 @@ const App = () => {
                             <Route path="/patrols" element={<Patrols />} />
                             <Route path="/patrols/new" element={<PatrolForm />} />
                             <Route path="/patrols/:id" element={<PatrolDetail />} />
-                            <Route path="/adoption" element={<div>Adoption — coming soon</div>} />
-                            <Route path="/adoption/:id" element={<div>Adoption Detail — coming soon</div>} />
+                            <Route path="/adoption" element={<AdoptionOverview />} />
+                            <Route path="/adoption/:id" element={<AdoptionDetail />} />
                             <Route path="/patrollers" element={<div>Patrollers — coming soon</div>} />
                             <Route path="/patrollers/:uid" element={<div>Patroller Detail — coming soon</div>} />
                             <Route path="/monitoring" element={<div>Monitoring — coming soon</div>} />

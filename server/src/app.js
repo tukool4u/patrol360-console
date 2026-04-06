@@ -8,6 +8,7 @@ import { superAdminAuth } from './auth.js';
 import patrolRoutes from './routes/patrols.js';
 import dashboardRoutes from './routes/dashboard.js';
 import hubspotRoutes from './routes/hubspot.js';
+import adoptionRoutes from './routes/adoption.js';
 import { startTrialReminderCron } from './cron/trialReminders.js';
 
 const logger = getLogger('app', { service: 'console-app' }, 'server.log');
@@ -42,6 +43,9 @@ app.use('/api/v1/dashboard', superAdminAuth, dashboardRoutes);
 
 // HubSpot routes
 app.use('/api/v1/hubspot', superAdminAuth, hubspotRoutes);
+
+// Adoption routes
+app.use('/api/v1/adoption', superAdminAuth, adoptionRoutes);
 
 if (process.env.NODE_ENV !== 'test') {
     startTrialReminderCron();
