@@ -1,0 +1,11 @@
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.searchBar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}

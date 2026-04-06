@@ -9,6 +9,8 @@ import patrolRoutes from './routes/patrols.js';
 import dashboardRoutes from './routes/dashboard.js';
 import hubspotRoutes from './routes/hubspot.js';
 import adoptionRoutes from './routes/adoption.js';
+import patrollerRoutes from './routes/patrollers.js';
+import monitoringRoutes from './routes/monitoring.js';
 import { startTrialReminderCron } from './cron/trialReminders.js';
 
 const logger = getLogger('app', { service: 'console-app' }, 'server.log');
@@ -46,6 +48,12 @@ app.use('/api/v1/hubspot', superAdminAuth, hubspotRoutes);
 
 // Adoption routes
 app.use('/api/v1/adoption', superAdminAuth, adoptionRoutes);
+
+// Patroller routes
+app.use('/api/v1/patrollers', superAdminAuth, patrollerRoutes);
+
+// Monitoring routes
+app.use('/api/v1/monitoring', superAdminAuth, monitoringRoutes);
 
 if (process.env.NODE_ENV !== 'test') {
     startTrialReminderCron();
