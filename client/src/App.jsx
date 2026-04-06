@@ -1,0 +1,48 @@
+import '@fontsource/roboto/300.css';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/500.css';
+import '@fontsource/roboto/700.css';
+
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import Box from '@mui/material/Box';
+import theme from './theme.js';
+import { useAuth } from './AuthContext.jsx';
+import { ProtectedRoutes } from './ProtectedRoutes.jsx';
+import { ActionBar } from './components/Layout/ActionBar.jsx';
+import { Footer } from './components/Layout/Footer.jsx';
+import { Login } from './components/Login/Login.jsx';
+
+const App = () => {
+    const { currentUser, signOutUser } = useAuth();
+
+    return (
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+            <BrowserRouter>
+                {currentUser && <ActionBar onLogOut={signOutUser} />}
+                <Box component="main" sx={{ flexGrow: 1, p: 2 }}>
+                    <Routes>
+                        <Route path="/" element={<Login />} />
+                        <Route element={<ProtectedRoutes />}>
+                            <Route path="/dashboard" element={<div>Dashboard — coming soon</div>} />
+                            <Route path="/patrols" element={<div>Patrols — coming soon</div>} />
+                            <Route path="/patrols/:id" element={<div>Patrol Detail — coming soon</div>} />
+                            <Route path="/patrols/new" element={<div>New Patrol — coming soon</div>} />
+                            <Route path="/adoption" element={<div>Adoption — coming soon</div>} />
+                            <Route path="/adoption/:id" element={<div>Adoption Detail — coming soon</div>} />
+                            <Route path="/patrollers" element={<div>Patrollers — coming soon</div>} />
+                            <Route path="/patrollers/:uid" element={<div>Patroller Detail — coming soon</div>} />
+                            <Route path="/monitoring" element={<div>Monitoring — coming soon</div>} />
+                        </Route>
+                        <Route path="*" element={<Login />} />
+                    </Routes>
+                </Box>
+                <Footer />
+            </BrowserRouter>
+        </ThemeProvider>
+    );
+};
+
+export default App;
