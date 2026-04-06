@@ -4,7 +4,7 @@ import { getLogger } from '../logger.js';
 
 const logger = getLogger('patrols', { service: 'console-patrols' }, 'server.log');
 
-export const createPatrolService = (model, hubspot = null) => ({
+export const createPatrolService = (model, hubspot = null, coreFirestore = null) => ({
     async create(data) {
         const id = `p-${randomBytes(8).toString('hex')}`;
         try {
@@ -49,6 +49,16 @@ export const createPatrolService = (model, hubspot = null) => ({
         await model.updateStatus(id, 'suspended', {
             suspendedDate: DateTime.utc().toISO(),
         });
+
+        if (coreFirestore) {
+            await coreFirestore.collection('patrols').doc(id).update({ suspended: true });
+        }
+
+        if (hubspot) {
+            hubspot.onStatusChange(patrol, 'suspended').catch((err) => {
+                logger.error({ message: 'HubSpot onStatusChange fire-and-forget failed', error: err.message });
+            });
+        }
     },
 
     async activate(id) {
@@ -59,6 +69,16 @@ export const createPatrolService = (model, hubspot = null) => ({
             activatedDate: DateTime.utc().toISO(),
             suspendedDate: null,
         });
+
+        if (coreFirestore) {
+            await coreFirestore.collection('patrols').doc(id).update({ suspended: false });
+        }
+
+        if (hubspot) {
+            hubspot.onStatusChange(patrol, 'active').catch((err) => {
+                logger.error({ message: 'HubSpot onStatusChange fire-and-forget failed', error: err.message });
+            });
+        }
     },
 
     async extendTrial(id, newEndDate) {
@@ -74,54 +94,40 @@ export const createPatrolService = (model, hubspot = null) => ({
 // imported when this named export is actually used (not during tests).
 let _patrolService;
 export const patrolService = {
-    async create(...args) {
+    async _init() {
         if (!_patrolService) {
             const { patrolModel } = await import('../models/patrol.js');
             const { hubspotService } = await import('./hubspot.js');
-            _patrolService = createPatrolService(patrolModel, hubspotService);
+            const { coreFirestore } = await import('../firebase.js');
+            _patrolService = createPatrolService(patrolModel, hubspotService, coreFirestore);
         }
+    },
+    async create(...args) {
+        await this._init();
         return _patrolService.create(...args);
     },
     async getById(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.getById(...args);
     },
     async getAll(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.getAll(...args);
     },
     async update(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.update(...args);
     },
     async suspend(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.suspend(...args);
     },
     async activate(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.activate(...args);
     },
     async extendTrial(...args) {
-        if (!_patrolService) {
-            const { patrolModel } = await import('../models/patrol.js');
-            _patrolService = createPatrolService(patrolModel);
-        }
+        await this._init();
         return _patrolService.extendTrial(...args);
     },
 };

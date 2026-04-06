@@ -5,6 +5,8 @@ import { createPatrolService } from './patrols.js';
 
 describe('patrol service', () => {
     let mockModel;
+    let mockCoreFirestore;
+    let mockDocRef;
     let service;
 
     const samplePatrol = {
@@ -25,7 +27,14 @@ describe('patrol service', () => {
             updateStatus: sinon.stub(),
         };
 
-        service = createPatrolService(mockModel);
+        mockDocRef = { update: sinon.stub().resolves() };
+        mockCoreFirestore = {
+            collection: sinon.stub().returns({
+                doc: sinon.stub().returns(mockDocRef),
+            }),
+        };
+
+        service = createPatrolService(mockModel, null, mockCoreFirestore);
     });
 
     describe('create(data)', () => {
@@ -93,6 +102,33 @@ describe('patrol service', () => {
             expect(extra.suspendedDate).to.be.a('string');
         });
 
+        it('writes suspended: true to Core Firestore', async () => {
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+
+            await service.suspend('p-abc123');
+
+            expect(mockCoreFirestore.collection.calledWith('patrols')).to.be.true;
+            const docStub = mockCoreFirestore.collection.firstCall.returnValue.doc;
+            expect(docStub.calledWith('p-abc123')).to.be.true;
+            expect(mockDocRef.update.calledWith({ suspended: true })).to.be.true;
+        });
+
+        it('propagates error if Core Firestore write throws', async () => {
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+            mockDocRef.update.rejects(new Error('firestore unreachable'));
+
+            let caught;
+            try {
+                await service.suspend('p-abc123');
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).to.be.an('error');
+            expect(caught.message).to.equal('firestore unreachable');
+        });
+
         it('returns {error: console/patrol-not-found} when patrol does not exist', async () => {
             mockModel.getById.resolves(null);
 
@@ -100,6 +136,17 @@ describe('patrol service', () => {
 
             expect(result).to.deep.equal({ error: 'console/patrol-not-found' });
             expect(mockModel.updateStatus.called).to.be.false;
+        });
+
+        it('fires HubSpot onStatusChange fire-and-forget on suspend', async () => {
+            const mockHubspot = { onStatusChange: sinon.stub().resolves() };
+            const svcWithHubspot = createPatrolService(mockModel, mockHubspot, mockCoreFirestore);
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+
+            await svcWithHubspot.suspend('p-abc123');
+
+            expect(mockHubspot.onStatusChange.calledWith(samplePatrol, 'suspended')).to.be.true;
         });
     });
 
@@ -118,12 +165,50 @@ describe('patrol service', () => {
             expect(extra.suspendedDate).to.be.null;
         });
 
+        it('writes suspended: false to Core Firestore', async () => {
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+
+            await service.activate('p-abc123');
+
+            expect(mockCoreFirestore.collection.calledWith('patrols')).to.be.true;
+            const docStub = mockCoreFirestore.collection.firstCall.returnValue.doc;
+            expect(docStub.calledWith('p-abc123')).to.be.true;
+            expect(mockDocRef.update.calledWith({ suspended: false })).to.be.true;
+        });
+
+        it('propagates error if Core Firestore write throws', async () => {
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+            mockDocRef.update.rejects(new Error('firestore unreachable'));
+
+            let caught;
+            try {
+                await service.activate('p-abc123');
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).to.be.an('error');
+            expect(caught.message).to.equal('firestore unreachable');
+        });
+
         it('returns {error: console/patrol-not-found} when patrol does not exist', async () => {
             mockModel.getById.resolves(null);
 
             const result = await service.activate('p-nonexistent');
 
             expect(result).to.deep.equal({ error: 'console/patrol-not-found' });
+        });
+
+        it('fires HubSpot onStatusChange fire-and-forget on activate', async () => {
+            const mockHubspot = { onStatusChange: sinon.stub().resolves() };
+            const svcWithHubspot = createPatrolService(mockModel, mockHubspot, mockCoreFirestore);
+            mockModel.getById.resolves(samplePatrol);
+            mockModel.updateStatus.resolves();
+
+            await svcWithHubspot.activate('p-abc123');
+
+            expect(mockHubspot.onStatusChange.calledWith(samplePatrol, 'active')).to.be.true;
         });
     });
 
