@@ -25,8 +25,8 @@ export const createSuperAdminAuth = (auth) => async (req, res, next) => {
             return res.status(403).json({ error: 'forbidden' });
         }
 
-        // Layer 3: MFA verification
-        if (!decoded.firebase?.sign_in_second_factor) {
+        // Layer 3: MFA verification (skipped in development — emulator doesn't support TOTP)
+        if (process.env.NODE_ENV !== 'development' && !decoded.firebase?.sign_in_second_factor) {
             logger.info({ message: 'MFA not verified', code: 'auth/no-mfa', uid: decoded.uid });
             return res.status(403).json({ error: 'forbidden' });
         }

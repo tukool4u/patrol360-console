@@ -1,6 +1,7 @@
 import { describe, it, beforeEach } from 'mocha';
 import { expect } from 'chai';
 import sinon from 'sinon';
+import { DateTime } from 'luxon';
 import { createReminderService } from './reminders.js';
 
 describe('reminders service', () => {
@@ -8,11 +9,9 @@ describe('reminders service', () => {
     let mockReminderModel;
     let service;
 
-    // Use a fixed "now" in tests: 2026-04-05T12:00:00Z
-    // daysLeft = ceil(end - now in days)
-    // For interval 14: trialEndDate = 2026-04-19T12:00:00Z  → daysLeft = 14
-    // For interval 7:  trialEndDate = 2026-04-12T12:00:00Z  → daysLeft = 7
-    // For interval 2:  trialEndDate = 2026-04-07T12:00:00Z  → daysLeft = 2
+    // Use relative dates so tests don't break across days
+    const now = DateTime.utc();
+    const inDays = (d) => now.plus({ days: d }).toISO();
 
     const makePatrol = (id, trialEndDate, status = 'trial') => ({
         id,
@@ -40,9 +39,8 @@ describe('reminders service', () => {
 
     describe('checkAndCreateReminders()', () => {
         it('creates a reminder when daysLeft matches a default interval (14)', async () => {
-            // exactly 14 days from 2026-04-05T12:00:00Z
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-1', '2026-04-19T12:00:00.000Z'),
+                makePatrol('p-1', inDays(14)),
             ]);
 
             const result = await service.checkAndCreateReminders();
@@ -57,7 +55,7 @@ describe('reminders service', () => {
 
         it('creates a reminder when daysLeft matches interval 7', async () => {
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-2', '2026-04-12T12:00:00.000Z'),
+                makePatrol('p-2', inDays(7)),
             ]);
 
             const result = await service.checkAndCreateReminders();
@@ -69,7 +67,7 @@ describe('reminders service', () => {
 
         it('creates a reminder when daysLeft matches interval 2', async () => {
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-3', '2026-04-07T12:00:00.000Z'),
+                makePatrol('p-3', inDays(2)),
             ]);
 
             const result = await service.checkAndCreateReminders();
@@ -81,7 +79,7 @@ describe('reminders service', () => {
 
         it('skips if reminder already exists for that patrol + daysLeft', async () => {
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-1', '2026-04-19T12:00:00.000Z'),
+                makePatrol('p-1', inDays(14)),
             ]);
             mockReminderModel.getByPatrolAndDays.resolves([{ id: 'r-existing' }]);
 
@@ -105,7 +103,7 @@ describe('reminders service', () => {
         it('skips patrols whose daysLeft does not match any interval', async () => {
             // 20 days left — not in [14, 7, 2]
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-far', '2026-04-25T12:00:00.000Z'),
+                makePatrol('p-far', inDays(20)),
             ]);
 
             const result = await service.checkAndCreateReminders();
@@ -116,8 +114,8 @@ describe('reminders service', () => {
 
         it('creates multiple reminders for multiple matching patrols', async () => {
             mockPatrolModel.getAll.resolves([
-                makePatrol('p-14', '2026-04-19T12:00:00.000Z'),
-                makePatrol('p-7', '2026-04-12T12:00:00.000Z'),
+                makePatrol('p-14', inDays(14)),
+                makePatrol('p-7', inDays(7)),
             ]);
 
             const result = await service.checkAndCreateReminders();
