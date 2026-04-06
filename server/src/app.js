@@ -4,6 +4,8 @@ import cors from 'cors';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import { getLogger } from './logger.js';
+import { superAdminAuth } from './auth.js';
+import patrolRoutes from './routes/patrols.js';
 
 const logger = getLogger('app', { service: 'console-app' }, 'server.log');
 
@@ -28,6 +30,9 @@ app.use('/api', limiter);
 app.get('/health', (req, res) => {
     res.status(200).json({ status: 'ok' });
 });
+
+// Patrol routes
+app.use('/api/v1/patrols', superAdminAuth, patrolRoutes);
 
 // 404 handler
 app.use((req, res) => {
