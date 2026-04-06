@@ -13,6 +13,9 @@ import { ProtectedRoutes } from './ProtectedRoutes.jsx';
 import { ActionBar } from './components/Layout/ActionBar.jsx';
 import { Footer } from './components/Layout/Footer.jsx';
 import { Login } from './components/Login/Login.jsx';
+import { Patrols } from './components/Patrols/Patrols.jsx';
+import { PatrolDetail } from './components/Patrols/PatrolDetail.jsx';
+import { PatrolForm } from './components/Patrols/PatrolForm.jsx';
 
 const App = () => {
     const { currentUser, signOutUser } = useAuth();
@@ -27,9 +30,9 @@ const App = () => {
                         <Route path="/" element={<Login />} />
                         <Route element={<ProtectedRoutes />}>
                             <Route path="/dashboard" element={<div>Dashboard — coming soon</div>} />
-                            <Route path="/patrols" element={<div>Patrols — coming soon</div>} />
-                            <Route path="/patrols/:id" element={<div>Patrol Detail — coming soon</div>} />
-                            <Route path="/patrols/new" element={<div>New Patrol — coming soon</div>} />
+                            <Route path="/patrols" element={<Patrols />} />
+                            <Route path="/patrols/new" element={<PatrolForm />} />
+                            <Route path="/patrols/:id" element={<PatrolDetail />} />
                             <Route path="/adoption" element={<div>Adoption — coming soon</div>} />
                             <Route path="/adoption/:id" element={<div>Adoption Detail — coming soon</div>} />
                             <Route path="/patrollers" element={<div>Patrollers — coming soon</div>} />
